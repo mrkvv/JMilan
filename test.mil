@@ -1,4 +1,0 @@
-begin
-write(1+2*3);
-write(read)
-end

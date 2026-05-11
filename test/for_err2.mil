@@ -1,0 +1,6 @@
+begin
+    // пропущен раздел со "step"
+    for i:=1 to 10 do
+        write(i)
+    od
+end
