@@ -27,6 +27,9 @@ public class Scanner {
         this.keywords.put("write", Token.WRITE);
         this.keywords.put("read", Token.READ);
         this.keywords.put("skip", Token.SKIP);
+        this.keywords.put("for", Token.FOR);
+        this.keywords.put("to", Token.TO);
+        this.keywords.put("step", Token.STEP);
 
         nextChar();
     }

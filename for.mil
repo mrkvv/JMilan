@@ -1,0 +1,5 @@
+begin
+    for i:=1 to 5 step 1 do
+        write(i)
+    od
+end

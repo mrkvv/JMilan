@@ -245,6 +245,9 @@ public class Parser {
                         input.token().toString());
             }
         }
+        else if(match(Token.FOR)) {
+            forStatement();
+        }
         else if(match(Token.SKIP)) {
             // Пустой оператор — ничего не делаем
         }
@@ -257,6 +260,42 @@ public class Parser {
         else {
             this.error = true;
             reportError("Statement expected, but %s found.",
+                    input.token().toString());
+        }
+    }
+
+    private void forStatement() {
+        if(match(Token.IDENTIFIER)) {
+            int var = getVariableAddress(input.stringValue());
+            mustBe(Token.ASSIGN);
+            expression();
+            emitter.emit(CodeEmitter.Opcode.STORE, var);
+
+            int cond = emitter.getCurrentAddress();
+            emitter.emit(CodeEmitter.Opcode.LOAD, var);
+            mustBe(Token.TO);
+            expression();
+            emitter.emit(CodeEmitter.Opcode.COMPARE, emitter.relationCode(Cmp.LE));
+            int jump_no = emitter.makeHole();
+            mustBe(Token.STEP);
+            expression();
+            int stepVar = getVariableAddress("$step");
+            emitter.emit(CodeEmitter.Opcode.STORE, stepVar);
+            mustBe(Token.DO);
+            statementList();
+            mustBe(Token.OD);
+
+            emitter.emit(CodeEmitter.Opcode.LOAD, var);
+            emitter.emit(CodeEmitter.Opcode.LOAD, stepVar);
+            emitter.emit(CodeEmitter.Opcode.ADD);
+            emitter.emit(CodeEmitter.Opcode.STORE, var);
+
+            emitter.emit(CodeEmitter.Opcode.JUMP, cond);
+            emitter.emitAt(jump_no, CodeEmitter.Opcode.JUMP_NO, emitter.getCurrentAddress());
+        }
+        else {
+            this.error = true;
+            reportError("Identifier expected in for loop, but %s found.",
                     input.token().toString());
         }
     }
