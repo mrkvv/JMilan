@@ -26,6 +26,7 @@ public class Scanner {
         this.keywords.put("od", Token.OD);
         this.keywords.put("write", Token.WRITE);
         this.keywords.put("read", Token.READ);
+        this.keywords.put("skip", Token.SKIP);
 
         nextChar();
     }
@@ -82,12 +83,30 @@ public class Scanner {
                         nextChar();
                     }
                 }
+                nextToken();
+                return;
+            }
+            else if(ch == '/') {
+                while(ch != '\n' && ch != EOF) {
+                    nextChar();
+                }
+                nextToken();
+                return;
             }
             else {
                 token = Token.MULOP;
                 this.arithval = Arithmetic.DIVIDE;
                 return;
             }
+        }
+
+        // Пропускаем комментарии в стиле Python
+        if(ch == '#') {
+            while(ch != '\n' && ch != EOF) {
+                nextChar();
+            }
+            nextToken();
+            return;
         }
 
         skipSpaces();

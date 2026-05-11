@@ -203,6 +203,9 @@ public class Parser {
             // условного перехода на следующий за циклом оператор.
             emitter.emitAt(jump_no, CodeEmitter.Opcode.JUMP_NO, emitter.getCurrentAddress());
         }
+        else if(match(Token.SKIP)) {
+            // Пустой оператор — ничего не делаем
+        }
         else if(match(Token.WRITE)) {
             mustBe(Token.LPAREN);
             expression();
