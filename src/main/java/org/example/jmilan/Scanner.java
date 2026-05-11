@@ -209,14 +209,25 @@ public class Scanner {
 
                 case '+':
                     nextChar();
-                    token = Token.ADDOP;
-                    arithval = Arithmetic.PLUS;
+                    if (ch == '+') {
+                        nextChar();
+                        token = Token.INC;
+                    }
+                    else {
+                        token = Token.ADDOP;
+                        arithval = Arithmetic.PLUS;
+                    }
                     break;
 
                 case '-':
                     nextChar();
-                    token = Token.ADDOP;
-                    arithval = Arithmetic.MINUS;
+                    if(ch == '-') {
+                        nextChar();
+                        token = Token.DEC;
+                    } else {
+                        token = Token.ADDOP;
+                        arithval = Arithmetic.MINUS;
+                    }
                     break;
 
                 case '*':

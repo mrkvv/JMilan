@@ -136,13 +136,27 @@ public class Parser {
             // идентификатору.
             int var = getVariableAddress(input.stringValue());
 
-            mustBe(Token.ASSIGN);
-            expression();
-
-            // Код: записать значение с верхушки стека в ячейку
-            // памяти, адрес которой соответствует идентификатору
-            // в левой части оператора присваивания.
-            emitter.emit(CodeEmitter.Opcode.STORE, var);
+            if(match(Token.ASSIGN)) {
+                expression();
+                emitter.emit(CodeEmitter.Opcode.STORE, var);
+            }
+            else if(match(Token.INC)) {
+                emitter.emit(CodeEmitter.Opcode.LOAD, var);
+                emitter.emit(CodeEmitter.Opcode.PUSH, 1);
+                emitter.emit(CodeEmitter.Opcode.ADD);
+                emitter.emit(CodeEmitter.Opcode.STORE, var);
+            }
+            else if(match(Token.DEC)) {
+                emitter.emit(CodeEmitter.Opcode.LOAD, var);
+                emitter.emit(CodeEmitter.Opcode.PUSH, 1);
+                emitter.emit(CodeEmitter.Opcode.SUB);
+                emitter.emit(CodeEmitter.Opcode.STORE, var);
+            }
+            else {
+                this.error = true;
+                reportError("Expected :=, ++ or -- after identifier, but %s found.",
+                        input.token().toString());
+            }
         }
         else if(match(Token.IF)) {
             relationalExpression();
@@ -202,6 +216,34 @@ public class Parser {
             // Код: запишем по зарезервированному адресу инструкцию
             // условного перехода на следующий за циклом оператор.
             emitter.emitAt(jump_no, CodeEmitter.Opcode.JUMP_NO, emitter.getCurrentAddress());
+        }
+        else if(match(Token.INC)) {
+            if(match(Token.IDENTIFIER)) {
+                int var = getVariableAddress(input.stringValue());
+                emitter.emit(CodeEmitter.Opcode.LOAD, var);
+                emitter.emit(CodeEmitter.Opcode.PUSH, 1);
+                emitter.emit(CodeEmitter.Opcode.ADD);
+                emitter.emit(CodeEmitter.Opcode.STORE, var);
+            }
+            else {
+                this.error = true;
+                reportError("Identifier expected after ++, but %s found.",
+                        input.token().toString());
+            }
+        }
+        else if(match(Token.DEC)) {
+            if(match(Token.IDENTIFIER)) {
+                int var = getVariableAddress(input.stringValue());
+                emitter.emit(CodeEmitter.Opcode.LOAD, var);
+                emitter.emit(CodeEmitter.Opcode.PUSH, 1);
+                emitter.emit(CodeEmitter.Opcode.SUB);
+                emitter.emit(CodeEmitter.Opcode.STORE, var);
+            }
+            else {
+                this.error = true;
+                reportError("Identifier expected after --, but %s found.",
+                        input.token().toString());
+            }
         }
         else if(match(Token.SKIP)) {
             // Пустой оператор — ничего не делаем
